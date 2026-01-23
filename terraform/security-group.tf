@@ -44,6 +44,13 @@ resource "aws_security_group" "k8s_sg" {
     self        = true
   }
 
+  ingress {
+    from_port   = 30000
+    to_port     = 32767
+    protocol    = "tcp"
+    self        = true
+  }
+
   egress {
     from_port   = 0
     to_port     = 0
