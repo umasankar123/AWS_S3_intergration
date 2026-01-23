@@ -1,0 +1,8 @@
+---
+- name: Apply Flannel CNI
+  shell: kubectl apply -f {{ flannel_manifest }}
+  args:
+    creates: /tmp/flannel-applied
+  register: flannel_apply
+  changed_when: flannel_apply.rc == 0
+  ignore_errors: yes

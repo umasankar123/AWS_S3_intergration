@@ -1,0 +1,24 @@
+---
+- name: Check if worker already joined
+  stat:
+    path: /etc/kubernetes/kubelet.conf
+  register: worker_joined
+
+- name: Fetch join script from master
+  fetch:
+    src: /tmp/kubeadm_join.sh
+    dest: /tmp/kubeadm_join.sh
+    flat: yes
+  delegate_to: "{{ groups['masters'][0] }}"
+  run_once: true
+
+- name: Copy join script to worker
+  copy:
+    src: /tmp/kubeadm_join.sh
+    dest: /tmp/kubeadm_join.sh
+    mode: 0755
+  when: not worker_joined.stat.exists
+
+- name: Run kubeadm join
+  command: sh /tmp/kubeadm_join.sh
+  when: not worker_joined.stat.exists

@@ -1,0 +1,48 @@
+provider "aws" {
+  region = var.region
+}
+
+# VPC Module
+module "vpc" {
+  source             = "./modules/vpc"
+  cidr_block         = "10.0.0.0/16"
+  public_subnet_cidr = "10.0.1.0/24"
+  availability_zone  = var.availability_zone
+  tags               = { Name = "k8s-vpc", Environment = "production" }
+}
+
+# Security Group Module
+module "sg" {
+  source      = "./modules/security-group"
+  vpc_id      = module.vpc.vpc_id
+  name_prefix = "k8s-prod"
+  tags        = { Name = "k8s-cluster-sg", Environment = "production" }
+}
+
+# Master Node
+module "master" {
+  source             = "./modules/ec2-instance"
+  ami_id             = var.ami_id
+  instance_type      = "c7i-flex.large"
+  subnet_id          = module.vpc.public_subnet_id
+  security_group_ids = [module.sg.security_group_id]
+  key_pair_name      = var.key_pair_name
+  role               = "master"
+  tags               = { Name = "Java-master", Environment = "production", KubernetesCluster = "Java-web-app" }
+}
+
+# Worker Nodes (dynamic)
+module "workers" {
+  source             = "./modules/ec2-instance"
+  for_each           = var.workers
+  ami_id             = var.ami_id
+  instance_type      = each.value.instance_type
+  subnet_id          = module.vpc.public_subnet_id
+  security_group_ids = [module.sg.security_group_id]
+  key_pair_name      = var.key_pair_name
+  role               = "worker"
+  tags               = merge(
+    { Name = each.key, Environment = "production", KubernetesCluster = "Java-web-app" },
+    each.value.extra_tags
+  )
+}

@@ -1,0 +1,33 @@
+---
+- name: Add K8s GPG key
+  shell: |
+    curl -fsSL https://pkgs.k8s.io/core:/stable:/v{{ k8s_version }}/deb/Release.key | \
+    gpg --dearmor -o /etc/apt/keyrings/kubernetes-{{ k8s_version }}.gpg
+  args:
+    creates: /etc/apt/keyrings/kubernetes-{{ k8s_version }}.gpg
+
+- name: Add K8s repository
+  copy:
+    dest: /etc/apt/sources.list.d/kubernetes-{{ k8s_version }}.list
+    content: "deb [signed-by=/etc/apt/keyrings/kubernetes-{{ k8s_version }}.gpg] https://pkgs.k8s.io/core:/stable:/v{{ k8s_version }}/deb/ /"
+
+- name: Update apt cache
+  apt:
+    update_cache: yes
+
+- name: Install Kubernetes packages
+  apt:
+    name:
+      - kubeadm=1.30.*
+      - kubelet=1.30.*
+      - kubectl=1.30.*
+    state: present
+
+- name: Hold Kubernetes packages
+  dpkg_selections:
+    name: "{{ item }}"
+    selection: hold
+  loop:
+    - kubeadm
+    - kubelet
+    - kubectl

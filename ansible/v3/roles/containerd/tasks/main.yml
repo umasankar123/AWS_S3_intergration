@@ -1,0 +1,27 @@
+---
+- name: Install containerd
+  apt:
+    name: containerd
+    state: present
+    update_cache: yes
+
+- name: Generate containerd config
+  shell: |
+    mkdir -p /etc/containerd
+    containerd config default | tee /etc/containerd/config.toml
+  args:
+    creates: /etc/containerd/config.toml
+
+- name: Configure containerd for Kubernetes
+  lineinfile:
+    path: /etc/containerd/config.toml
+    regexp: 'SystemdCgroup\s*=\s*false'
+    line: 'SystemdCgroup = true'
+    backup: yes
+  notify: restart containerd
+
+- name: Start containerd service
+  systemd:
+    name: containerd
+    state: started
+    enabled: yes

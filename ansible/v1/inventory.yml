@@ -1,0 +1,15 @@
+all:
+  children:
+    masters:
+      hosts:
+        13.201.64.247:  # MASTER IP
+          ansible_user: ubuntu
+          ansible_ssh_private_key_file: /home/ubuntu/.ssh/uma.pem
+    workers:
+      hosts:
+        13.127.227.227:  # Replace with actual worker IPs
+          ansible_user: ubuntu
+          ansible_ssh_private_key_file: /home/ubuntu/.ssh/uma.pem
+        13.232.24.120:  # Replace with actual worker IPs
+          ansible_user: ubuntu
+          ansible_ssh_private_key_file: /home/ubuntu/.ssh/uma.pem
