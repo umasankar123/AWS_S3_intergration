@@ -50,6 +50,12 @@ resource "aws_security_group" "k8s_sg" {
     protocol    = "tcp"
     self        = true
   }
+  ingress {
+    from_port   = 8472
+    to_port     = 8472
+    protocol    = "udp"
+    self        = true
+  }
 
   egress {
     from_port   = 0
@@ -61,4 +67,4 @@ resource "aws_security_group" "k8s_sg" {
   tags = {
     Name = "k8s-cluster-sg"
   }
-}
+
