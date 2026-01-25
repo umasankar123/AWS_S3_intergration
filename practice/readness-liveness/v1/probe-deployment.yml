@@ -1,0 +1,63 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: springapp-with-probes
+  labels:
+    app: springapp-probes
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: springapp-probes
+  template:
+    metadata:
+      labels:
+        app: springapp-probes
+    spec:
+      containers:
+      - name: springapp
+        image: dockeruma03/spring-boot-mongo:1
+        ports:
+        - containerPort: 8080
+        resources:
+          requests:
+            cpu: "200m"
+            memory: "256Mi"
+          limits:
+            cpu: "500m"
+            memory: "512Mi"
+        env:
+        - name: SPRING_DATA_MONGODB_HOST
+          value: mongosvc
+        - name: SPRING_DATA_MONGODB_PORT
+          value: "27017"
+        - name: SPRING_DATA_MONGODB_USERNAME
+          value: devdb
+        - name: SPRING_DATA_MONGODB_PASSWORD
+          value: devdb123
+        - name: SPRING_DATA_MONGODB_DATABASE
+          value: myappdb
+        - name: SPRING_DATA_MONGODB_AUTHENTICATION_DATABASE
+          value: admin
+        
+        # READINESS PROBE - Checks if app can serve traffic
+        readinessProbe:
+          httpGet:
+            path: /actuator/health/ready  # Spring Boot Actuator
+            port: 8080
+          initialDelaySeconds: 30        # Wait 30s after start
+          periodSeconds: 10             # Check every 10s
+          timeoutSeconds: 3
+          failureThreshold: 3           # Fail after 3 tries
+          successThreshold: 1
+        
+        # LIVENESS PROBE - Checks if app is alive (restart if dead)
+        livenessProbe:
+          httpGet:
+            path: /actuator/health/live  # Spring Boot Actuator
+            port: 8080
+          initialDelaySeconds: 60       # Wait 60s after start
+          periodSeconds: 15             # Check every 15s
+          timeoutSeconds: 5
+          failureThreshold: 3           # Restart after 3 failures
+          successThreshold: 1

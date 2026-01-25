@@ -1,0 +1,62 @@
+---
+# HPA for Spring Boot (CPU-based autoscaling)
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+  name: springapp-hpa
+spec:
+  scaleTargetRef:
+    apiVersion: apps/v1
+    kind: Deployment
+    name: springappdeployment
+  minReplicas: 2
+  maxReplicas: 10
+  metrics:
+  - type: Resource
+    resource:
+      name: cpu
+      target:
+        type: Utilization
+        averageUtilization: 70  # Scale up when CPU > 70%
+
+---
+# Resource limits REQUIRED for HPA (add to Deployment if missing)
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: springappdeployment
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: springapp
+  template:
+    metadata:
+      labels:
+        app: springapp
+    spec:
+      containers:
+      - name: springapp
+        image: dockeruma03/spring-boot-mongo:1
+        ports:
+        - containerPort: 8080
+        resources:  # REQUIRED for CPU HPA
+          requests:
+            cpu: "200m"
+            memory: "256Mi"
+          limits:
+            cpu: "500m"
+            memory: "512Mi"
+        env:
+        - name: SPRING_DATA_MONGODB_HOST
+          value: mongosvc
+        - name: SPRING_DATA_MONGODB_PORT
+          value: "27017"
+        - name: SPRING_DATA_MONGODB_USERNAME
+          value: devdb
+        - name: SPRING_DATA_MONGODB_PASSWORD
+          value: devdb123
+        - name: SPRING_DATA_MONGODB_DATABASE
+          value: myappdb
+        - name: SPRING_DATA_MONGODB_AUTHENTICATION_DATABASE
+          value: admin
