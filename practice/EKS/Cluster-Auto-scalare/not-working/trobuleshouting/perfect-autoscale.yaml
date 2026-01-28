@@ -1,0 +1,57 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: java-webapp
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: java-webapp
+  template:
+    metadata:
+      labels:
+        app: java-webapp
+        tier: worker
+    spec:
+      nodeSelector:
+        app: Springapp
+      containers:
+      - name: stress-test
+        image: nginx:alpine  # 100% RELIABLE
+        resources:
+          requests:
+            cpu: "400m"
+            memory: "256Mi"
+          limits:
+            cpu: "800m"
+            memory: "512Mi"
+        command: ["/bin/sh"]
+        args: ["-c", "while true; do cat /dev/urandom | head -c 1000000 > /dev/null; sleep 0.1; done"]
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: java-webapp-svc
+spec:
+  selector:
+    app: java-webapp
+  ports: [{port: 80}]
+---
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+  name: java-webapp-hpa
+spec:
+  scaleTargetRef:
+    apiVersion: apps/v1
+    kind: Deployment
+    name: java-webapp
+  minReplicas: 2
+  maxReplicas: 12
+  metrics:
+  - type: Resource
+    resource:
+      name: cpu
+      target:
+        type: Utilization
+        averageUtilization: 70

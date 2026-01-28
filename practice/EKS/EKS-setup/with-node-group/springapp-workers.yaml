@@ -1,0 +1,37 @@
+apiVersion: eksctl.io/v1alpha5
+kind: ClusterConfig
+
+metadata:
+  name: Springapp
+  region: ap-south-1
+
+managedNodeGroups:
+  - name: Springapp-workers
+    instanceType: c7i-flex.large
+    minSize: 1
+    maxSize: 5
+    desiredCapacity: 2
+
+    iam:
+      attachPolicyARNs:
+        - arn:aws:iam::aws:policy/AmazonEKSWorkerNodePolicy
+        - arn:aws:iam::aws:policy/AmazonEC2ContainerRegistryReadOnly
+       #- arn:aws:iam::aws:policy/AmazonEBSCSIDriverPolicy
+
+    privateNetworking: true
+    amiFamily: AmazonLinux2023
+    volumeSize: 20
+
+    labels:
+      app: Springapp
+      tier: worker
+
+    tags:
+      Environment: dev
+      Workload: Springapp
+      Owner: devops
+
+    securityGroups:
+      attachIDs:
+        - sg-03c1c8d79fc0662a2
+

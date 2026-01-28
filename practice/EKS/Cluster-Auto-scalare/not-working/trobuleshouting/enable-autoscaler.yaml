@@ -1,0 +1,13 @@
+apiVersion: eksctl.io/v1alpha5
+kind: ClusterConfig
+metadata:
+  name: Springapp
+  region: ap-south-1
+managedNodeGroups:
+  - name: Springapp-workers
+    iam:
+      withAddonPolicies:
+        autoScaler: true
+    tags:
+      "k8s.io/cluster-autoscaler/enabled": "true"
+      "k8s.io/cluster-autoscaler/Springapp": "owned"
